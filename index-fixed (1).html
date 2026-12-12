@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScreenShare — 회의실</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#22252c;--line:#30343d;--muted:#a5aab5;--blue:#2878f0;--red:#e5484d;--green:#20a36b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f7f9;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;color:#fff}
+.top{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#15171b}
+.brand{font-weight:750;letter-spacing:.2px;font-size:18px}.brand span{color:#63a0ff}.roommeta{color:var(--muted);font-size:13px}.roommeta b{color:#fff;margin-left:7px}
+main{height:calc(100vh - 138px);min-height:430px;display:flex;padding:18px;gap:16px}
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}.tiles{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
+.tile{position:relative;overflow:hidden;background:#20232a;border:1px solid #343944;border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:220px}
+.tile video{width:100%;height:100%;object-fit:contain;background:#08090b}.placeholder{display:flex;flex-direction:column;align-items:center;gap:12px;color:#b9bfca;text-align:center;padding:20px}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#303d55;color:#dce8ff;font-size:28px;font-weight:700}
+.tilelabel{position:absolute;left:12px;bottom:10px;padding:6px 10px;border-radius:7px;background:#090a0dcc;font-size:13px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:#e0a23b}.dot.on{background:#26bb7b}
+.side{width:310px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}.tab{flex:1;padding:15px 8px;background:transparent;color:var(--muted)}.tab.active{color:#fff;border-bottom:2px solid #5796ff}
+.chatlog{padding:14px;overflow:auto;flex:1;color:#dce0e8;font-size:13px}.msg{margin:0 0 13px}.msg b{display:block;color:#fff;margin-bottom:3px}.chatform{display:flex;gap:7px;padding:12px;border-top:1px solid var(--line)}.chatform input{min-width:0;flex:1;background:#252932;border:1px solid #3a404c;border-radius:9px;padding:10px;color:white;outline:none}.send{background:var(--blue);border-radius:9px;padding:0 13px}
+.people{padding:15px;display:none}.person{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.controls{height:76px;display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid var(--line);background:#15171b;padding:10px}
+.ctrl{background:#2b2e35;border:1px solid #3a3e47;border-radius:12px;min-width:68px;height:52px;padding:5px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#e9ebef}
+.ctrl .ico{font-size:19px;line-height:1}.ctrl:hover{background:#393e49}.ctrl.active{background:#253d5d;border-color:#426b9e}.ctrl.end{background:var(--red);min-width:90px;font-size:13px;font-weight:700}
+.notice{position:fixed;right:24px;top:82px;display:flex;align-items:center;gap:11px;max-width:min(390px,calc(100vw - 32px));padding:14px 18px;background:#202a25;border:1px solid #287d58;border-radius:14px;z-index:20;box-shadow:0 14px 40px #0008;opacity:0;transform:translate3d(24px,-8px,0) scale(.97);pointer-events:none;transition:opacity .32s ease,transform .42s cubic-bezier(.2,.8,.2,1)}.notice.show{opacity:1;transform:translate3d(0,0,0) scale(1)}.notice .check{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1c9b68;color:white;font-size:19px;font-weight:800;box-shadow:0 0 0 0 #1c9b6855;animation:checkPop .55s cubic-bezier(.2,.8,.2,1)}.notice .notice-copy{font-weight:650;letter-spacing:-.2px}.notice .notice-sub{display:block;color:#b6c9bf;font-size:12px;font-weight:400;margin-top:2px}@keyframes checkPop{0%{transform:scale(.35);box-shadow:0 0 0 10px #1c9b6800}65%{transform:scale(1.16);box-shadow:0 0 0 5px #1c9b6822}100%{transform:scale(1);box-shadow:0 0 0 0 #1c9b6800}}.ctrl,.primary,.secondary,.tab,.send{transition:transform .13s ease,filter .15s ease,background-color .15s ease,box-shadow .15s ease}.btn-press{transform:scale(.94)!important;filter:brightness(1.22)}.fps-control{height:42px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#20232a;color:#cbd1dc;font-size:12px}.fps-control select{background:transparent;color:white;border:0;outline:0;font:inherit;cursor:pointer}.fps-control option{background:#20232a}
+.join{max-width:470px;margin:9vh auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #0005}
+.join h1{margin:0 0 8px;font-size:25px}.join p{margin:0 0 22px;color:var(--muted)}.join label{display:block;font-size:13px;color:#c4c9d2;margin:13px 0 6px}.join input{width:100%;padding:13px;border-radius:10px;background:#242831;border:1px solid #3a404b;color:#fff;outline:none}.joinrow{display:flex;gap:10px;margin-top:16px}.primary,.secondary{padding:12px 16px;border-radius:10px;font-weight:650}.primary{background:var(--blue);flex:1}.secondary{background:#30343d}
+.hidden{display:none!important}
+@media(max-width:760px){main{height:calc(100vh - 132px);padding:10px;gap:8px}.side{width:100%;height:190px;position:absolute;bottom:76px;left:0;border-radius:12px 12px 0 0;transform:translateY(100%);transition:transform .2s;z-index:3}.side.open{transform:translateY(0)}.tiles{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.tile{min-height:120px}.controls{gap:5px}.ctrl{min-width:52px;padding:4px 7px}.ctrl.end{min-width:65px}.top{padding:0 13px}.roommeta{font-size:11px}}
+</style>
+</head>
+<body>
+<section id="lobby" class="join">
+  <div class="brand"><span>●</span> screenshare</div>
+  <h1>친구와 함께하는 화면 공유</h1>
+  <p>방을 만들거나 친구에게 받은 방 코드로 참여하세요.</p>
+  <label for="nickname">내 이름</label><input id="nickname" maxlength="20" placeholder="이름 입력" value="나">
+  <label for="room">방 코드</label><input id="room" maxlength="30" placeholder="예: study123">
+  <div class="joinrow"><button class="primary" id="create">방 만들기</button><button class="secondary" id="join">참가하기</button></div>
+  <p style="font-size:12px;margin:16px 0 0">※ 두 사람의 연결을 위해 PeerJS 연결 서비스가 사용됩니다. 인터넷 연결이 필요합니다.</p>
+</section>
+
+<div id="meeting" class="hidden">
+<header class="top"><div class="brand"><span>●</span> screenshare</div><div class="roommeta">회의실 코드 <b id="roomLabel">—</b></div><button class="secondary" id="copy">초대 코드 복사</button></header>
+<main>
+ <section class="stage">
+  <div class="status"><span id="connectionDot" class="dot"></span><span id="connectionText">친구 연결 대기 중</span></div>
+  <div class="tiles">
+   <div class="tile"><video id="remoteVideo" autoplay playsinline></video><div id="remotePlaceholder" class="placeholder"><div class="avatar">친</div><b>친구 화면</b><span style="font-size:13px">친구가 화면 공유를 시작하면 여기에 표시됩니다.</span></div><div class="tilelabel" id="remoteLabel">친구</div></div>
+   <div class="tile"><video id="localVideo" autoplay muted playsinline></video><div id="localPlaceholder" class="placeholder"><div class="avatar">나</div><b>내 화면</b><span style="font-size:13px">화면 공유를 시작해 보세요.</span></div><div class="tilelabel" id="localLabel">나</div></div>
+  </div>
+ </section>
+ <aside class="side" id="side">
+  <div class="tabs"><button class="tab active" id="chatTab">채팅</button><button class="tab" id="peopleTab">참가자</button></div>
+  <div id="chatlog" class="chatlog"><p style="color:#a5aab5">친구가 입장하면 대화를 시작할 수 있어요.</p></div>
+  <div id="people" class="people"><div class="person"><span id="meName">나</span><span>나</span></div><div class="person"><span id="friendName">친구</span><span id="friendState">대기 중</span></div></div>
+  <form class="chatform" id="chatform"><input id="chatInput" placeholder="메시지 입력..." autocomplete="off"><button class="send">전송</button></form>
+ </aside>
+</main>
+<footer class="controls">
+ <button class="ctrl" id="mic"><span class="ico">🎙</span><span>마이크</span></button>
+ <button class="ctrl" id="share"><span class="ico">🖥</span><span>화면 공유</span></button>
+ <label class="fps-control" for="fpsSelect">FPS <select id="fpsSelect" aria-label="화면 공유 프레임 제한"><option value="60" selected>60</option><option value="120">120</option><option value="180">180</option></select></label>
+ <button class="ctrl" id="chatToggle"><span class="ico">💬</span><span>채팅</span></button>
+ <button class="ctrl" id="copy2"><span class="ico">🔗</span><span>초대</span></button>
+ <button class="ctrl end" id="leave">나가기</button>
+</footer>
+</div>
+<div class="notice" id="notice" role="status" aria-live="polite"><span class="check">✓</span><span class="notice-copy" id="noticeCopy">알림<span class="notice-sub" id="noticeSub"></span></span></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let peer=null, conn=null, call=null, localStream=null, roomCode="", myName="나", isHost=false, micOn=true;
+let retryTimer=null, retryCount=0, intentionalLeave=false, audioCtx=null, noticeTimer=null;
+const PEER_OPTIONS={debug:1, config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
+function getAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}catch{return null}}
+function playTone(freq=740,duration=.11,volume=.045){const ctx=getAudio();if(!ctx)return;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.setValueAtTime(freq,ctx.currentTime);gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration+.02)}
+function clickSound(){playTone(520,.045,.018)}
+function toast(t,success=false){const n=$("notice"),copy=$("noticeCopy"),sub=$("noticeSub"),check=n.querySelector(".check");const isJoin=success||t.includes("친구가 입장");copy.firstChild.textContent=isJoin?"친구가 입장했어요!":t;sub.textContent=isJoin?"이제 함께 화면을 공유할 수 있어요.":"";check.textContent=isJoin?"✓":"i";n.classList.toggle("success",isJoin);n.classList.add("show");clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove("show"),3600)}
+// 버튼마다 눌림 애니메이션과 짧은 클릭음을 적용해요.
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;b.classList.add("btn-press");clickSound()});
+document.addEventListener("pointerup",e=>{const b=e.target.closest("button");if(b)b.classList.remove("btn-press")});
+document.addEventListener("pointercancel",e=>{const b=e.target.closest("button");if(b)b.classList.remove("btn-press")});
+function safeRoom(v){return v.trim().toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24)}
+function setConnected(ok){const wasOn=$("connectionDot").classList.contains("on");$("connectionDot").classList.toggle("on",ok);$("connectionText").textContent=ok?"친구와 연결되었어요":"친구 연결을 기다리고 있어요";$("friendState").textContent=ok?"연결됨":"대기 중";if(ok&&!wasOn){playTone(660,.13,.05);setTimeout(()=>playTone(880,.18,.05),130);toast("친구가 입장했어요!",true)}}
+function addMsg(name,msg){const d=document.createElement("div");d.className="msg";const b=document.createElement("b");b.textContent=name;const s=document.createElement("span");s.textContent=msg;d.append(b,s);$("chatlog").append(d);$("chatlog").scrollTop=$("chatlog").scrollHeight}
+function showRemote(s){$("remoteVideo").srcObject=s;$("remoteVideo").classList.remove("hidden");$("remotePlaceholder").classList.add("hidden")}
+function hideRemote(){$("remoteVideo").srcObject=null;$("remoteVideo").classList.add("hidden");$("remotePlaceholder").classList.remove("hidden")}
+function cleanupCall(){if(call){try{call.close()}catch{}call=null}hideRemote()}
+function setupMediaCall(incoming){if(call&&call!==incoming){try{call.close()}catch{}}call=incoming;incoming.on("stream",showRemote);incoming.on("close",hideRemote);incoming.on("error",e=>{console.error(e);toast("화면 연결이 끊어졌습니다.")})}
+function setupConnection(c){if(conn&&conn!==c){try{conn.close()}catch{}}conn=c;c.on("open",()=>{retryCount=0;clearTimeout(retryTimer);setConnected(true);addMsg("시스템","친구가 입장했어요!")});c.on("data",d=>{if(d&&d.type==="chat")addMsg(d.name||"친구",d.text||"")});c.on("close",()=>{if(conn===c)conn=null;setConnected(false);addMsg("시스템","친구 연결이 종료되었습니다.");if(!isHost&&!intentionalLeave)scheduleReconnect()});c.on("error",e=>{console.error("Data connection error",e);if(e.type==="peer-unavailable"&&!isHost)scheduleReconnect()})}
+function scheduleReconnect(){if(isHost||intentionalLeave||retryTimer)return;const delay=Math.min(1000*Math.pow(1.5,retryCount),5000);retryCount++;$("connectionText").textContent="방을 찾는 중… 재연결 시도";retryTimer=setTimeout(()=>{retryTimer=null;if(peer&&!peer.destroyed&&peer.open)connectToHost()},delay)}
+function connectToHost(){if(isHost||!peer||peer.destroyed||!peer.open)return;if(conn&&conn.open)return;try{const c=peer.connect("ss-"+roomCode,{reliable:true,serialization:"json"});setupConnection(c);c.on("error",e=>{if(e.type==="peer-unavailable")scheduleReconnect()})}catch(e){console.error(e);scheduleReconnect()}}
+function setupPeerEvents(){
+ peer.on("connection",c=>{if(conn&&conn.open){c.close();toast("이 방은 2명까지만 참여할 수 있습니다.");return}setupConnection(c)});
+ peer.on("call",incoming=>{incoming.answer();setupMediaCall(incoming)});
+ peer.on("error",e=>{console.error("PeerJS error",e);if(e.type==="peer-unavailable"&&!isHost){toast("방을 찾을 수 없습니다. 방 코드와 방장 상태를 확인합니다.");scheduleReconnect()}else if(e.type==="unavailable-id"){toast("이미 사용 중인 방 코드입니다. 다른 방 코드를 사용해 주세요.")}else if(e.type==="network"||e.type==="server-error"){toast("연결 서버에 문제가 있습니다. 잠시 후 다시 시도해 주세요.")}else{toast("연결 오류: "+e.type)}});
+ peer.on("disconnected",()=>{if(intentionalLeave)return;toast("중계 서버 연결이 끊겼습니다. 재연결합니다.");try{peer.reconnect()}catch(e){console.error(e)}});
+}
+async function enter(host){
+ if(peer){try{peer.destroy()}catch{}}
+ intentionalLeave=false;clearTimeout(retryTimer);retryTimer=null;retryCount=0;
+ roomCode=safeRoom($("room").value)||Math.random().toString(36).slice(2,8);$("room").value=roomCode;
+ myName=$("nickname").value.trim()||"나";isHost=host;
+ $("lobby").classList.add("hidden");$("meeting").classList.remove("hidden");$("roomLabel").textContent=roomCode;$("localLabel").textContent=myName;$("meName").textContent=myName;
+ $("localVideo").classList.add("hidden");$("remoteVideo").classList.add("hidden");setConnected(false);
+ if(!window.Peer){toast("연결 모듈을 불러오지 못했습니다. 새로고침해 주세요.");return}
+ const id="ss-"+roomCode;
+ try{peer=host?new Peer(id,PEER_OPTIONS):new Peer(PEER_OPTIONS)}catch(e){toast("연결을 시작하지 못했습니다: "+e.message);return}
+ setupPeerEvents();
+ peer.on("open",()=>{if(host){addMsg("시스템","방이 준비되었습니다. 친구에게 초대 링크를 보내세요.");toast("방이 준비되었어요.")}else{addMsg("시스템","방에 연결하고 있습니다…");connectToHost()}});
+}
+$("create").onclick=()=>{if(!$("room").value.trim())$("room").value=Math.random().toString(36).slice(2,8);enter(true)};
+$("join").onclick=()=>{if(!safeRoom($("room").value)){toast("방 코드를 입력해 주세요.");return}enter(false)};
+async function startShare(){
+ const fps=Number($("fpsSelect").value)||60;
+ if(!navigator.mediaDevices?.getDisplayMedia){toast("HTTPS 주소로 접속해야 화면 공유를 사용할 수 있습니다.");return}
+ try{localStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:fps,max:fps}},audio:true});$("localVideo").srcObject=localStream;$("localVideo").classList.remove("hidden");$("localPlaceholder").classList.add("hidden");
+ const track=localStream.getVideoTracks()[0];if(track){track.addEventListener("ended",stopShare);try{await track.applyConstraints({frameRate:{ideal:fps,max:fps}})}catch(e){console.warn("선택한 FPS를 브라우저/기기가 지원하지 않을 수 있어요.",e)}}
+ if(conn&&conn.open){if(call)cleanupCall();const target=conn.peer;setupMediaCall(peer.call(target,localStream))}else toast("화면은 공유 중입니다. 친구가 연결되면 다시 공유를 시작해 주세요.");
+ $("share").classList.add("active");toast(`화면 공유를 시작했어요. 최대 ${fps} FPS로 요청했어요.`)
+ }catch(e){if(e.name!=="NotAllowedError")toast("화면 공유 실패: "+e.message)}
+}
+function stopShare(){if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}$("localVideo").srcObject=null;$("localVideo").classList.add("hidden");$("localPlaceholder").classList.remove("hidden");$("share").classList.remove("active");cleanupCall()}
+$("share").onclick=()=>localStream?stopShare():startShare();
+$("mic").onclick=()=>{micOn=!micOn;if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=micOn);$("mic").classList.toggle("active",!micOn);$("mic").querySelector(".ico").textContent=micOn?"🎙":"🔇";toast(micOn?"마이크 켜짐":"마이크 꺼짐")};
+function sendChat(t){if(!t.trim())return;if(conn&&conn.open){conn.send({type:"chat",name:myName,text:t});addMsg(myName,t)}else toast("아직 친구와 연결되지 않았어요.")}
+$("chatform").onsubmit=e=>{e.preventDefault();sendChat($("chatInput").value);$("chatInput").value=""};
+function copyRoom(){const url=new URL(location.href);url.searchParams.set("room",roomCode);const invite=url.toString();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(invite).then(()=>toast("초대 링크가 복사되었습니다.")).catch(()=>toast("초대 링크: "+invite))}else toast("초대 링크: "+invite)}
+$("copy").onclick=copyRoom;$("copy2").onclick=copyRoom;
+$("chatToggle").onclick=()=>{$("side").classList.toggle("open");$("chatTab").click()};
+$("chatTab").onclick=()=>{$("chatTab").classList.add("active");$("peopleTab").classList.remove("active");$("chatlog").style.display="block";$("chatform").style.display="flex";$("people").style.display="none"};
+$("peopleTab").onclick=()=>{$("peopleTab").classList.add("active");$("chatTab").classList.remove("active");$("chatlog").style.display="none";$("chatform").style.display="none";$("people").style.display="block"};
+$("leave").onclick=()=>{intentionalLeave=true;clearTimeout(retryTimer);stopShare();if(conn)conn.close();if(peer)peer.destroy();location.href=location.pathname};
+const params=new URLSearchParams(location.search);if(params.get("room"))$("room").value=params.get("room");
+$("fpsSelect").addEventListener("change",async()=>{const fps=Number($("fpsSelect").value);const track=localStream?.getVideoTracks()[0];if(track){try{await track.applyConstraints({frameRate:{ideal:fps,max:fps}});toast(`프레임 제한을 ${fps} FPS로 설정했어요.`)}catch{toast(`이 기기에서는 ${fps} FPS를 적용하지 못했어요.`)}}else toast(`화면 공유 시작 시 최대 ${fps} FPS로 요청할게요.`)});
+</script>
+</body></html>
