@@ -1,0 +1,1812 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS Meet — 함께 연결하는 공간</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #060b19;
+    --bg-deep: #030610;
+    --panel: rgba(13, 22, 43, 0.82);
+    --panel2: rgba(22, 36, 68, 0.88);
+    --line: rgba(92, 168, 255, 0.24);
+    --line-bright: rgba(69, 213, 232, 0.55);
+    --text: #f4f8ff;
+    --muted: #9fb2d4;
+    --blue: #4e8cff;
+    --cyan: #45d5e8;
+    --violet: #8b6bff;
+    --green: #37d693;
+    --red: #ff5e73;
+    --glow-cyan: 0 0 24px rgba(69, 213, 232, 0.24);
+    --glow-blue: 0 10px 30px rgba(78, 140, 255, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100vh;
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(78, 140, 255, 0.22) 0, transparent 38%),
+      radial-gradient(circle at 88% 8%, rgba(69, 213, 232, 0.17) 0, transparent 42%),
+      radial-gradient(circle at 50% 100%, rgba(139, 107, 255, 0.14) 0, transparent 48%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    color: var(--text);
+    font-family: 'Noto Sans KR', 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(92, 168, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(92, 168, 255, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  button, input, select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    color: inherit;
+    border: 0;
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 850;
+    letter-spacing: 0.3px;
+    font-size: 19px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    filter: drop-shadow(0 0 14px rgba(69, 213, 232, 0.45));
+  }
+
+  .brand-name {
+    background: linear-gradient(105deg, #ffffff 0%, #9be9ff 52%, #7ca8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(69, 213, 232, 0.1);
+    border: 1px solid rgba(69, 213, 232, 0.32);
+    color: #9ceaff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .top {
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(8, 15, 32, 0.82);
+    backdrop-filter: blur(18px);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .topright {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .roommeta {
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .roommeta b {
+    color: #fff;
+    margin-left: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .room-title {
+    font-weight: 750;
+    max-width: 28vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #eef5ff;
+  }
+
+  main {
+    min-height: calc(100vh - 154px);
+    display: flex;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: rgba(13, 22, 43, 0.68);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    flex-wrap: wrap;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex: none;
+    background: #f0b454;
+    box-shadow: 0 0 10px rgba(240, 180, 84, 0.5);
+  }
+
+  .dot.on {
+    background: var(--green);
+    box-shadow: 0 0 14px rgba(55, 214, 147, 0.85);
+  }
+
+  .tiles {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    grid-auto-rows: minmax(190px, 1fr);
+    gap: 14px;
+    min-height: 220px;
+  }
+
+  .tile {
+    position: relative;
+    overflow: hidden;
+    min-height: 190px;
+    background: linear-gradient(155deg, rgba(24, 38, 72, 0.84), rgba(10, 17, 34, 0.94));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    animation: tileIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .tile:hover {
+    border-color: var(--line-bright);
+    box-shadow: var(--glow-cyan), 0 16px 38px rgba(0, 0, 0, 0.45);
+  }
+
+  .tile video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #040811;
+  }
+
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    color: #c7d6f0;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 22px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(140deg, rgba(78, 140, 255, 0.42), rgba(69, 213, 232, 0.24) 55%, rgba(139, 107, 255, 0.34));
+    border: 1px solid rgba(130, 224, 255, 0.38);
+    color: #f2f8ff;
+    font-size: 24px;
+    font-weight: 850;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), var(--glow-cyan);
+  }
+
+  .tilelabel {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: rgba(6, 12, 26, 0.84);
+    border: 1px solid rgba(110, 195, 255, 0.24);
+    font-size: 12px;
+    font-weight: 600;
+    color: #e9f2ff;
+    backdrop-filter: blur(10px);
+  }
+
+  .side {
+    width: 325px;
+    flex: none;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: calc(100vh - 186px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(18px);
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    background: rgba(8, 14, 30, 0.5);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 13px 8px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    transition: color 0.18s, background 0.18s;
+  }
+
+  .tab.active {
+    color: #fff;
+    border-bottom: 2px solid var(--cyan);
+    background: linear-gradient(180deg, transparent, rgba(69, 213, 232, 0.1));
+  }
+
+  .chatlog {
+    padding: 14px;
+    overflow: auto;
+    flex: 1;
+    color: #dce7fb;
+    font-size: 13px;
+    min-height: 150px;
+  }
+
+  .msg {
+    margin: 0 0 11px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(20, 33, 62, 0.72);
+    border: 1px solid rgba(92, 168, 255, 0.15);
+    overflow-wrap: anywhere;
+  }
+
+  .msg b {
+    display: block;
+    color: #8ee8ff;
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+
+  .chatform {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+    background: rgba(8, 14, 30, 0.55);
+  }
+
+  .chatform input, .field {
+    min-width: 0;
+    width: 100%;
+    background: rgba(7, 13, 27, 0.9);
+    border: 1px solid rgba(105, 168, 255, 0.3);
+    border-radius: 11px;
+    padding: 12px 13px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .chatform input:focus, .field:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(69, 213, 232, 0.16);
+  }
+
+  .send {
+    background: linear-gradient(120deg, var(--blue), var(--cyan));
+    color: #051022;
+    font-weight: 800;
+    border-radius: 11px;
+    padding: 0 15px;
+    box-shadow: 0 6px 18px rgba(69, 213, 232, 0.25);
+  }
+
+  .people {
+    padding: 12px;
+    display: none;
+    overflow: auto;
+    flex: 1;
+  }
+
+  .person {
+    padding: 10px 4px;
+    border-bottom: 1px solid rgba(92, 168, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .person-main {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .person-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(78, 140, 255, 0.35), rgba(69, 213, 232, 0.22));
+    border: 1px solid rgba(110, 210, 255, 0.32);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .person-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .person-role {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .kick {
+    padding: 6px 10px;
+    background: rgba(255, 94, 115, 0.18);
+    border: 1px solid rgba(255, 94, 115, 0.36);
+    color: #ffc4cc;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .controls {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-top: 1px solid var(--line);
+    background: rgba(8, 15, 32, 0.86);
+    backdrop-filter: blur(18px);
+    padding: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl {
+    background: var(--panel2);
+    border: 1px solid rgba(105, 168, 255, 0.26);
+    border-radius: 14px;
+    min-width: 72px;
+    height: 52px;
+    padding: 5px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 650;
+    color: #eaf2ff;
+    transition: transform 0.14s, background 0.16s, border-color 0.16s;
+  }
+
+  .ctrl:hover {
+    background: rgba(34, 54, 96, 0.94);
+    border-color: var(--line-bright);
+  }
+
+  .ctrl.active {
+    background: rgba(30, 74, 122, 0.88);
+    border-color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .ctrl.end {
+    background: linear-gradient(135deg, #c9344c, #9e2339);
+    border-color: rgba(255, 120, 142, 0.45);
+    min-width: 82px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .fps-control {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 11px;
+    border: 1px solid rgba(105, 168, 255, 0.26);
+    border-radius: 14px;
+    background: rgba(16, 28, 54, 0.88);
+    color: #cfe0ff;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .fps-control select {
+    background: transparent;
+    color: #fff;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .fps-control option {
+    background: #111c36;
+  }
+
+  .primary, .secondary {
+    padding: 12px 15px;
+    border-radius: 11px;
+    font-weight: 750;
+    transition: transform 0.13s, filter 0.15s, background 0.15s;
+  }
+
+  .primary {
+    background: linear-gradient(115deg, var(--blue), var(--cyan));
+    color: #051022;
+    flex: 1;
+    box-shadow: var(--glow-blue);
+  }
+
+  .secondary {
+    background: rgba(24, 39, 72, 0.85);
+    border: 1px solid rgba(112, 175, 255, 0.3);
+    color: #eaf2ff;
+  }
+
+  .btn-press {
+    transform: scale(0.95) !important;
+    filter: brightness(1.18);
+  }
+
+  .notice {
+    position: fixed;
+    right: 20px;
+    top: 84px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    max-width: min(410px, calc(100vw - 32px));
+    padding: 13px 17px;
+    background: rgba(14, 38, 48, 0.95);
+    border: 1px solid rgba(69, 213, 232, 0.5);
+    border-radius: 15px;
+    z-index: 60;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), var(--glow-cyan);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    transform: translate3d(24px, -8px, 0) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.28s, transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .notice.show {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .notice .check {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    color: #04111c;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .notice-copy {
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .notice-sub {
+    display: block;
+    color: #b8d8e8;
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .join {
+    max-width: 520px;
+    margin: 5vh auto;
+    padding: 30px;
+    background: linear-gradient(160deg, rgba(18, 31, 60, 0.88), rgba(9, 16, 33, 0.94));
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: 0 24px 74px rgba(0, 0, 0, 0.58), var(--glow-cyan), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+  }
+
+  .join-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .join h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    font-weight: 850;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+
+  .join > p {
+    margin: 0 0 18px;
+    color: var(--muted);
+  }
+
+  .join label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    color: #c8d8f2;
+    margin: 13px 0 6px;
+  }
+
+  .joinrow {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .help {
+    font-size: 12px !important;
+    margin: 16px 0 0 !important;
+    color: #899ec0 !important;
+    line-height: 1.6;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.75);
+    backdrop-filter: blur(7px);
+    display: grid;
+    place-items: center;
+    z-index: 80;
+    padding: 18px;
+  }
+
+  .modal {
+    width: min(400px, 100%);
+    background: linear-gradient(160deg, rgba(20, 34, 66, 0.96), rgba(11, 19, 38, 0.98));
+    border: 1px solid var(--line-bright);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 26px 80px rgba(0, 0, 0, 0.7), var(--glow-cyan);
+  }
+
+  .modal h3 {
+    margin: 0 0 8px;
+    color: #fff;
+  }
+
+  .modal p {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .qr-box {
+    display: grid;
+    place-items: center;
+    background: #fff;
+    padding: 14px;
+    border-radius: 15px;
+    margin: 14px auto;
+    width: fit-content;
+  }
+
+  .qr-box img {
+    display: block;
+    width: 196px;
+    height: 196px;
+  }
+
+  .qr-link {
+    width: 100%;
+    background: rgba(7, 13, 27, 0.92);
+    border: 1px solid rgba(105, 168, 255, 0.28);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #cde4ff;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  .qr-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(12, 22, 44, 0.88);
+    border: 1px solid rgba(105, 168, 255, 0.22);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+
+  @keyframes tileIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    main {
+      flex-direction: column;
+      min-height: auto;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .side {
+      width: 100%;
+      max-height: 300px;
+    }
+
+    .room-title {
+      max-width: 42vw;
+    }
+
+    .join {
+      margin: 4vh 14px;
+      padding: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+  <section id="lobby" class="join">
+    <div class="join-head">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="ng" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#67a5ff"/>
+              <stop offset="1" stop-color="#45d5e8"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="36" rx="13" fill="#132342" stroke="#6faaff" stroke-opacity=".6"/>
+          <path d="M11 27V13l18 14V13" fill="none" stroke="url(#ng)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="20" r="2.3" fill="#fff"/>
+        </svg>
+        <span class="brand-name">NEXUS Meet</span>
+      </div>
+      <span class="hud-pill">Quantum Mesh</span>
+    </div>
+    <h1>모두를 연결하는 회의 공간이에요.</h1>
+    <p>방을 만들거나 초대받은 방 코드 · QR코드로 참여해요.</p>
+    <label for="nickname">내 이름</label>
+    <input class="field" id="nickname" maxlength="20" placeholder="화면에 표시할 이름" value="">
+    <label for="roomName">방 이름</label>
+    <input class="field" id="roomName" maxlength="40" placeholder="예: 우리들의 스터디룸">
+    <label for="room">방 코드</label>
+    <input class="field" id="room" maxlength="30" placeholder="방을 만들 때 비워두면 자동 생성돼요.">
+    <div class="joinrow">
+      <button class="primary" id="create" type="button">방 만들기</button>
+      <button class="secondary" id="join" type="button">참가하기</button>
+    </div>
+    <p class="help">외부 WebSocket이나 P2P 시그널링이 제한된 환경에서도 자동 메시 브리지로 안전하게 연결됩니다. 화면 공유는 HTTPS 환경에서 지원됩니다.</p>
+  </section>
+
+  <div id="meeting" class="hidden">
+    <header class="top">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="13" fill="#132342" stroke="#6faaff" stroke-opacity=".6"/>
+          <path d="M11 27V13l18 14V13" fill="none" stroke="#45d5e8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">NEXUS Meet</span>
+        <span class="hud-pill" id="transportBadge">Local Mesh</span>
+      </div>
+      <div class="topright">
+        <div class="roommeta">
+          <div class="room-title" id="roomTitle">회의실</div>
+          <span>코드 <b id="roomLabel">—</b></span>
+        </div>
+        <button class="secondary" id="renameRoom" type="button">방 이름 변경</button>
+        <button class="secondary" id="copy" type="button">초대 · QR</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stage">
+        <div class="status">
+          <div class="status-left">
+            <span id="connectionDot" class="dot"></span>
+            <span id="connectionText">참가자를 기다리고 있어요.</span>
+          </div>
+          <span id="relayHintText" class="text-xs text-sky-300/80">로컬 메시 동기화 활성</span>
+        </div>
+        <div class="tiles" id="tiles">
+          <div class="tile" id="localTile">
+            <video id="localVideo" class="hidden" autoplay muted playsinline></video>
+            <div id="localPlaceholder" class="placeholder">
+              <div class="avatar" id="localAvatar">나</div>
+              <b id="localDisplayName">내 화면</b>
+              <span style="font-size:13px">화면 공유를 시작하면 여기에 표시돼요.</span>
+            </div>
+            <div class="tilelabel" id="localLabel">나</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side" id="side">
+        <div class="tabs">
+          <button class="tab active" id="chatTab" type="button">채팅</button>
+          <button class="tab" id="peopleTab" type="button">참가자 (1)</button>
+        </div>
+        <div id="chatlog" class="chatlog">
+          <p style="color:#9fb2d4">방에 입장하면 채팅을 사용할 수 있어요.</p>
+        </div>
+        <div id="people" class="people">
+          <div id="peopleList"></div>
+        </div>
+        <form class="chatform" id="chatform">
+          <input id="chatInput" placeholder="메시지를 입력해요…" autocomplete="off">
+          <button class="send" type="submit">전송</button>
+        </form>
+      </aside>
+    </main>
+
+    <footer class="controls">
+      <button class="ctrl" id="mic" type="button"><span class="ico">🎙</span><span>마이크</span></button>
+      <button class="ctrl" id="share" type="button"><span class="ico">🖥</span><span>화면 공유</span></button>
+      <label class="fps-control" for="fpsSelect">FPS
+        <select id="fpsSelect" aria-label="화면 공유 프레임 제한">
+          <option value="60" selected>60</option>
+          <option value="120">120</option>
+          <option value="180">180</option>
+        </select>
+      </label>
+      <button class="ctrl" id="chatToggle" type="button"><span class="ico">💬</span><span>채팅</span></button>
+      <button class="ctrl" id="renameMe" type="button"><span class="ico">✎</span><span>이름 변경</span></button>
+      <button class="ctrl end" id="leave" type="button">나가기</button>
+    </footer>
+  </div>
+
+  <div class="notice" id="notice" role="status" aria-live="polite">
+    <span class="check">✓</span>
+    <span class="notice-copy" id="noticeCopy">알림<span class="notice-sub" id="noticeSub"></span></span>
+  </div>
+  <div id="modalRoot"></div>
+
+  <script>
+    'use strict';
+
+    // DOM 헬퍼
+    const $ = (id) => document.getElementById(id);
+
+    // 전역 애플리케이션 상태
+    const state = {
+      localStream: null,
+      roomCode: '',
+      roomName: 'NEXUS Meet',
+      myName: '게스트',
+      myId: '',
+      isHost: false,
+      micOn: true,
+      intentionalLeave: false,
+      noticeTimer: null,
+      audioCtx: null,
+      meshChannel: null,
+      storageListener: null,
+      participants: new Map(), // id -> { name, host }
+      seenEvents: new Set()
+    };
+
+    // 효과음 재생 (안전 래핑)
+    function tone(freq = 660, duration = 0.09, volume = 0.03) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+        const now = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (_err) {}
+    }
+
+    function clickTone() {
+      tone(540, 0.045, 0.014);
+    }
+
+    function toast(message, success = false, sub = '') {
+      const notice = $('notice');
+      const copy = $('noticeCopy');
+      const subEl = $('noticeSub');
+      if (!notice || !copy || !subEl) return;
+
+      copy.firstChild.textContent = message;
+      subEl.textContent = sub;
+      const checkEl = notice.querySelector('.check');
+      if (checkEl) checkEl.textContent = success ? '✓' : '!';
+      notice.style.borderColor = success ? 'rgba(69, 213, 232, 0.55)' : 'rgba(240, 180, 84, 0.55)';
+      notice.classList.add('show');
+
+      clearTimeout(state.noticeTimer);
+      state.noticeTimer = setTimeout(() => {
+        notice.classList.remove('show');
+      }, 3000);
+
+      if (success) {
+        tone(660, 0.09, 0.03);
+        setTimeout(() => tone(880, 0.12, 0.03), 100);
+      }
+    }
+
+    function safeRoom(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+    }
+
+    function cleanName(raw) {
+      const cleaned = String(raw || '').trim().slice(0, 20);
+      return cleaned || '게스트';
+    }
+
+    function cssId(raw) {
+      return String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function meshStorageKey(code) {
+      return `nexus_meet_v2_${code}`;
+    }
+
+    // 채팅 메시지 추가
+    function addMsg(senderName, text) {
+      const log = $('chatlog');
+      if (!log) return;
+      const row = document.createElement('div');
+      row.className = 'msg';
+      const author = document.createElement('b');
+      author.textContent = senderName;
+      const body = document.createElement('span');
+      body.textContent = text;
+      row.append(author, body);
+      log.append(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function buildRoster() {
+      return Array.from(state.participants.entries()).map(([id, p]) => ({
+        id,
+        name: p.name,
+        host: !!p.host
+      }));
+    }
+
+    function renderPeople() {
+      const list = $('peopleList');
+      if (!list) return;
+      list.replaceChildren();
+
+      state.participants.forEach((p, id) => {
+        const row = document.createElement('div');
+        row.className = 'person';
+
+        const main = document.createElement('div');
+        main.className = 'person-main';
+
+        const avatar = document.createElement('span');
+        avatar.className = 'person-avatar';
+        avatar.textContent = (p.name || '?').slice(0, 1);
+
+        const info = document.createElement('div');
+        info.className = 'person-name';
+
+        const nameEl = document.createElement('div');
+        nameEl.textContent = p.name + (id === state.myId ? ' (나)' : '');
+
+        const roleEl = document.createElement('div');
+        roleEl.className = 'person-role';
+        roleEl.textContent = p.host ? '방장' : '참가자';
+
+        info.append(nameEl, roleEl);
+        main.append(avatar, info);
+        row.append(main);
+
+        if (state.isHost && id !== state.myId) {
+          const kickBtn = document.createElement('button');
+          kickBtn.className = 'kick';
+          kickBtn.type = 'button';
+          kickBtn.textContent = '강퇴';
+          kickBtn.addEventListener('click', () => kickParticipant(id, p.name));
+          row.append(kickBtn);
+        }
+
+        list.append(row);
+      });
+    }
+
+    function updateStatus() {
+      const count = Math.max(1, state.participants.size);
+      const dot = $('connectionDot');
+      const text = $('connectionText');
+      const tab = $('peopleTab');
+      if (dot) dot.classList.toggle('on', count > 1);
+      if (text) text.textContent = count > 1 ? `${count}명이 함께 연결되어 있어요.` : '참가자를 기다리고 있어요.';
+      if (tab) tab.textContent = `참가자 (${count})`;
+      renderPeople();
+    }
+
+    function ensureRemoteTile(id, name) {
+      const tiles = $('tiles');
+      if (!tiles || id === state.myId) return;
+      const tileId = 'tile-' + cssId(id);
+      let tile = $(tileId);
+      if (!tile) {
+        tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.id = tileId;
+
+        const ph = document.createElement('div');
+        ph.className = 'placeholder';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.textContent = (name || '참가자').slice(0, 2);
+
+        const title = document.createElement('b');
+        title.textContent = name || '참가자';
+
+        const sub = document.createElement('span');
+        sub.style.fontSize = '13px';
+        sub.textContent = '연결됨 · 화면 공유 대기 중';
+
+        ph.append(avatar, title, sub);
+
+        const label = document.createElement('div');
+        label.className = 'tilelabel';
+        label.textContent = name || '참가자';
+
+        tile.append(ph, label);
+        tiles.append(tile);
+      } else {
+        const label = tile.querySelector('.tilelabel');
+        const title = tile.querySelector('.placeholder b');
+        if (label) label.textContent = name || '참가자';
+        if (title) title.textContent = name || '참가자';
+      }
+    }
+
+    function removeRemoteTile(id) {
+      $('tile-' + cssId(id))?.remove();
+    }
+
+    function applyRoster(data) {
+      if (!data || !Array.isArray(data.people)) return;
+      if (typeof data.roomName === 'string' && data.roomName.trim()) {
+        state.roomName = data.roomName.trim();
+        if ($('roomTitle')) $('roomTitle').textContent = state.roomName;
+      }
+
+      const incomingIds = new Set(data.people.map((p) => p.id));
+      for (const existingId of Array.from(state.participants.keys())) {
+        if (existingId !== state.myId && !incomingIds.has(existingId)) {
+          state.participants.delete(existingId);
+          removeRemoteTile(existingId);
+        }
+      }
+
+      data.people.forEach((p) => {
+        const prev = state.participants.get(p.id);
+        state.participants.set(p.id, {
+          name: cleanName(p.name),
+          host: !!p.host
+        });
+        if (p.id === state.myId) {
+          state.myName = cleanName(p.name);
+          state.isHost = !!p.host;
+          if ($('localDisplayName')) $('localDisplayName').textContent = state.myName;
+          if ($('localLabel')) $('localLabel').textContent = state.myName + ' (나)';
+          if ($('localAvatar')) $('localAvatar').textContent = state.myName.slice(0, 2);
+        } else {
+          ensureRemoteTile(p.id, p.name);
+          if (!prev) {
+            toast(`${p.name}님이 입장했어요!`, true);
+            addMsg('시스템', `${p.name}님이 입장했어요.`);
+          }
+        }
+      });
+
+      updateStatus();
+    }
+
+    // 메시 이벤트 전송 (BroadcastChannel + localStorage 동기화)
+    function emitMeshEvent(payload) {
+      if (!state.roomCode || state.intentionalLeave) return;
+      const eventObj = {
+        eid: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        roomCode: state.roomCode,
+        senderId: state.myId,
+        payload
+      };
+      state.seenEvents.add(eventObj.eid);
+      try {
+        state.meshChannel?.postMessage(eventObj);
+      } catch (_err) {}
+      try {
+        localStorage.setItem(meshStorageKey(state.roomCode), JSON.stringify(eventObj));
+      } catch (_err) {}
+    }
+
+    function handleHostSignal(fromId, msg) {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'hello') {
+        const isNew = !state.participants.has(fromId);
+        state.participants.set(fromId, {
+          name: cleanName(msg.name),
+          host: false
+        });
+        if (isNew && fromId !== state.myId) {
+          toast(`${cleanName(msg.name)}님이 입장했어요!`, true);
+          addMsg('시스템', `${cleanName(msg.name)}님이 입장했어요.`);
+        }
+        ensureRemoteTile(fromId, cleanName(msg.name));
+        updateStatus();
+        emitMeshEvent({
+          type: 'roster',
+          roomName: state.roomName,
+          people: buildRoster()
+        });
+        return;
+      }
+
+      if (msg.type === 'chat') {
+        const sender = state.participants.get(fromId)?.name || '참가자';
+        const text = String(msg.text || '').slice(0, 1000);
+        if (!text) return;
+        addMsg(sender, text);
+        emitMeshEvent({
+          type: 'chat',
+          name: sender,
+          text
+        });
+        return;
+      }
+
+      if (msg.type === 'rename') {
+        const entry = state.participants.get(fromId);
+        if (entry) {
+          entry.name = cleanName(msg.name);
+          ensureRemoteTile(fromId, entry.name);
+          updateStatus();
+          addMsg('시스템', `${entry.name}님으로 이름이 변경됐어요.`);
+          emitMeshEvent({
+            type: 'roster',
+            roomName: state.roomName,
+            people: buildRoster()
+          });
+        }
+        return;
+      }
+
+      if (msg.type === 'leave') {
+        const leaving = state.participants.get(fromId);
+        if (leaving) {
+          state.participants.delete(fromId);
+          removeRemoteTile(fromId);
+          updateStatus();
+          addMsg('시스템', `${leaving.name}님이 나갔어요.`);
+          emitMeshEvent({
+            type: 'roster',
+            roomName: state.roomName,
+            people: buildRoster()
+          });
+        }
+      }
+    }
+
+    function handleClientSignal(msg) {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'roster') {
+        applyRoster(msg);
+        return;
+      }
+
+      if (msg.type === 'chat') {
+        addMsg(msg.name || '참가자', msg.text || '');
+        return;
+      }
+
+      if (msg.type === 'rename-room') {
+        state.roomName = cleanName(msg.roomName) || 'NEXUS Meet';
+        if ($('roomTitle')) $('roomTitle').textContent = state.roomName;
+        toast(`방 이름이 '${state.roomName}'(으)로 변경됐어요.`);
+        return;
+      }
+
+      if (msg.type === 'kick-user' && msg.targetId === state.myId) {
+        toast('방장에 의해 회의실에서 내보내졌어요.');
+        leaveRoom(false);
+        return;
+      }
+
+      if (msg.type === 'room-closed') {
+        toast('방장이 회의실을 종료했어요.');
+        leaveRoom(false);
+      }
+    }
+
+    function onMeshEnvelope(env) {
+      if (!env || env.roomCode !== state.roomCode || !env.eid || state.seenEvents.has(env.eid)) return;
+      state.seenEvents.add(env.eid);
+      if (state.seenEvents.size > 500) {
+        const firstKey = state.seenEvents.values().next().value;
+        state.seenEvents.delete(firstKey);
+      }
+
+      const payload = env.payload;
+      if (!payload || typeof payload !== 'object') return;
+
+      if (payload.type === 'host-inbound') {
+        if (state.isHost) {
+          handleHostSignal(payload.fromId || env.senderId, payload.message);
+        }
+        return;
+      }
+
+      if (env.senderId !== state.myId) {
+        handleClientSignal(payload);
+      }
+    }
+
+    function setupMeshBridge() {
+      teardownMeshBridge();
+      try {
+        if ('BroadcastChannel' in window) {
+          state.meshChannel = new BroadcastChannel(`nexus-meet-channel-${state.roomCode}`);
+          state.meshChannel.onmessage = (ev) => onMeshEnvelope(ev.data);
+        }
+      } catch (_err) {
+        state.meshChannel = null;
+      }
+
+      const storageKey = meshStorageKey(state.roomCode);
+      state.storageListener = (ev) => {
+        if (ev.key === storageKey && ev.newValue) {
+          try {
+            onMeshEnvelope(JSON.parse(ev.newValue));
+          } catch (_err) {}
+        }
+      };
+      window.addEventListener('storage', state.storageListener);
+    }
+
+    function teardownMeshBridge() {
+      if (state.meshChannel) {
+        try { state.meshChannel.close(); } catch (_err) {}
+        state.meshChannel = null;
+      }
+      if (state.storageListener) {
+        window.removeEventListener('storage', state.storageListener);
+        state.storageListener = null;
+      }
+    }
+
+    function sendToHost(message) {
+      if (state.isHost) {
+        handleHostSignal(state.myId, message);
+      } else {
+        emitMeshEvent({
+          type: 'host-inbound',
+          fromId: state.myId,
+          message
+        });
+      }
+    }
+
+    function enterRoom(asHost) {
+      state.intentionalLeave = false;
+      state.isHost = !!asHost;
+      state.myName = cleanName($('nickname')?.value);
+      state.roomName = String($('roomName')?.value || 'NEXUS Meet').trim().slice(0, 40) || 'NEXUS Meet';
+      let code = safeRoom($('room')?.value);
+
+      if (state.isHost && !code) {
+        code = Math.random().toString(36).slice(2, 8);
+      }
+      if (!code) {
+        toast('방 코드를 입력해 주세요.');
+        return;
+      }
+
+      state.roomCode = code;
+      state.myId = (state.isHost ? 'host-' : 'peer-') + Math.random().toString(36).slice(2, 8);
+      state.participants.clear();
+      state.participants.set(state.myId, { name: state.myName, host: state.isHost });
+
+      if ($('room')) $('room').value = state.roomCode;
+      if ($('lobby')) $('lobby').classList.add('hidden');
+      if ($('meeting')) $('meeting').classList.remove('hidden');
+      if ($('roomTitle')) $('roomTitle').textContent = state.roomName;
+      if ($('roomLabel')) $('roomLabel').textContent = state.roomCode;
+      if ($('localDisplayName')) $('localDisplayName').textContent = state.myName;
+      if ($('localLabel')) $('localLabel').textContent = state.myName + ' (나)';
+      if ($('localAvatar')) $('localAvatar').textContent = state.myName.slice(0, 2);
+
+      $('tiles')?.querySelectorAll('.tile:not(#localTile)').forEach((el) => el.remove());
+      updateStatus();
+      setupMeshBridge();
+
+      if (state.isHost) {
+        addMsg('시스템', `'${state.roomName}' 방이 열렸어요. 상단 '초대 · QR' 버튼으로 초대 링크를 공유하세요.`);
+        toast('방이 열렸어요!', true);
+        emitMeshEvent({
+          type: 'roster',
+          roomName: state.roomName,
+          people: buildRoster()
+        });
+      } else {
+        addMsg('시스템', `'${state.roomCode}' 방에 연결 중이에요…`);
+        toast('방에 연결됐어요!', true);
+        sendToHost({ type: 'hello', name: state.myName });
+      }
+    }
+
+    function stopScreenShare() {
+      if (state.localStream) {
+        state.localStream.getTracks().forEach((track) => {
+          try { track.stop(); } catch (_err) {}
+        });
+        state.localStream = null;
+      }
+      const video = $('localVideo');
+      const ph = $('localPlaceholder');
+      if (video) {
+        video.srcObject = null;
+        video.classList.add('hidden');
+      }
+      if (ph) ph.classList.remove('hidden');
+      $('share')?.classList.remove('active');
+    }
+
+    function startScreenShare() {
+      const fps = Number($('fpsSelect')?.value) || 60;
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        toast('이 브라우저나 환경에서는 화면 공유를 지원하지 않아요.');
+        return;
+      }
+
+      navigator.mediaDevices
+        .getDisplayMedia({
+          video: { frameRate: { ideal: fps, max: fps } },
+          audio: true
+        })
+        .then((stream) => {
+          state.localStream = stream;
+          const video = $('localVideo');
+          const ph = $('localPlaceholder');
+          if (video) {
+            video.srcObject = stream;
+            video.classList.remove('hidden');
+          }
+          if (ph) ph.classList.add('hidden');
+          stream.getVideoTracks()[0]?.addEventListener('ended', stopScreenShare);
+          $('share')?.classList.add('active');
+          toast(`화면 공유를 시작했어요. (최대 ${fps} FPS)`, true);
+        })
+        .catch((err) => {
+          if (err?.name !== 'NotAllowedError') {
+            toast('화면 공유를 시작할 수 없어요.');
+          }
+        });
+    }
+
+    function buildInviteUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', state.roomCode);
+      url.searchParams.set('roomName', state.roomName);
+      return url.toString();
+    }
+
+    function copyInviteLink(link) {
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast('초대 링크를 복사했어요.', true);
+        } catch (_err) {
+          toast(link);
+        } finally {
+          ta.remove();
+        }
+      };
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(link).then(() => toast('초대 링크를 복사했어요.', true)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function openInviteModal() {
+      const link = buildInviteUrl();
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(link)}`;
+      const root = $('modalRoot');
+      if (!root) return;
+      root.replaceChildren();
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop';
+
+      const box = document.createElement('div');
+      box.className = 'modal';
+
+      const title = document.createElement('h3');
+      title.textContent = '회의실 초대 및 QR코드';
+
+      const desc = document.createElement('p');
+      desc.textContent = '링크를 복사해 새 탭이나 다른 창에서 같은 방 코드로 입장하세요.';
+
+      const qrBox = document.createElement('div');
+      qrBox.className = 'qr-box';
+
+      const img = document.createElement('img');
+      img.alt = '초대 QR코드';
+      img.src = qrUrl;
+      img.onerror = () => {
+        qrBox.innerHTML = '<div style="color:#0b1020;font-size:12px;font-weight:700;padding:18px;text-align:center">QR 이미지를 불러오지 못했어요.<br>아래 링크를 복사해 사용해 주세요.</div>';
+      };
+      qrBox.append(img);
+
+      const meta = document.createElement('div');
+      meta.className = 'qr-meta';
+      const codeLbl = document.createElement('span');
+      codeLbl.style.color = 'var(--muted)';
+      codeLbl.textContent = '방 코드';
+      const codeVal = document.createElement('b');
+      codeVal.textContent = state.roomCode;
+      meta.append(codeLbl, codeVal);
+
+      const input = document.createElement('input');
+      input.className = 'qr-link';
+      input.readOnly = true;
+      input.value = link;
+      input.addEventListener('click', () => input.select());
+
+      const actions = document.createElement('div');
+      actions.className = 'modal-actions';
+
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'secondary';
+      closeBtn.type = 'button';
+      closeBtn.textContent = '닫기';
+      closeBtn.addEventListener('click', () => root.replaceChildren());
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'primary';
+      copyBtn.type = 'button';
+      copyBtn.textContent = '링크 복사';
+      copyBtn.addEventListener('click', () => copyInviteLink(link));
+
+      actions.append(closeBtn, copyBtn);
+      box.append(title, desc, qrBox, meta, input, actions);
+      backdrop.append(box);
+      backdrop.addEventListener('click', (ev) => {
+        if (ev.target === backdrop) root.replaceChildren();
+      });
+      root.append(backdrop);
+      copyInviteLink(link);
+    }
+
+    function openInputModal(titleText, initialVal, placeholderText, onSave) {
+      const root = $('modalRoot');
+      if (!root) return;
+      root.replaceChildren();
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop';
+
+      const box = document.createElement('div');
+      box.className = 'modal';
+
+      const title = document.createElement('h3');
+      title.textContent = titleText;
+
+      const input = document.createElement('input');
+      input.className = 'field';
+      input.value = initialVal;
+      input.placeholder = placeholderText;
+      input.maxLength = 40;
+
+      const desc = document.createElement('p');
+      desc.textContent = '변경된 이름은 연결된 참가자에게 즉시 반영됩니다.';
+
+      const actions = document.createElement('div');
+      actions.className = 'modal-actions';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'secondary';
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = '취소';
+      cancelBtn.addEventListener('click', () => root.replaceChildren());
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'primary';
+      saveBtn.type = 'button';
+      saveBtn.textContent = '저장';
+      saveBtn.addEventListener('click', () => {
+        const nextVal = input.value;
+        root.replaceChildren();
+        onSave(nextVal);
+      });
+
+      actions.append(cancelBtn, saveBtn);
+      box.append(title, input, desc, actions);
+      backdrop.append(box);
+      backdrop.addEventListener('click', (ev) => {
+        if (ev.target === backdrop) root.replaceChildren();
+      });
+      root.append(backdrop);
+      input.focus();
+      input.select();
+    }
+
+    function openConfirmModal(titleText, messageText, confirmLabel, onConfirm) {
+      const root = $('modalRoot');
+      if (!root) return;
+      root.replaceChildren();
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop';
+
+      const box = document.createElement('div');
+      box.className = 'modal';
+
+      const title = document.createElement('h3');
+      title.textContent = titleText;
+
+      const desc = document.createElement('p');
+      desc.textContent = messageText;
+
+      const actions = document.createElement('div');
+      actions.className = 'modal-actions';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'secondary';
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = '취소';
+      cancelBtn.addEventListener('click', () => root.replaceChildren());
+
+      const okBtn = document.createElement('button');
+      okBtn.className = 'primary';
+      okBtn.type = 'button';
+      okBtn.textContent = confirmLabel;
+      okBtn.addEventListener('click', () => {
+        root.replaceChildren();
+        onConfirm();
+      });
+
+      actions.append(cancelBtn, okBtn);
+      box.append(title, desc, actions);
+      backdrop.append(box);
+      backdrop.addEventListener('click', (ev) => {
+        if (ev.target === backdrop) root.replaceChildren();
+      });
+      root.append(backdrop);
+    }
+
+    function kickParticipant(targetId, targetName) {
+      if (!state.isHost) return;
+      openConfirmModal('참가자 내보내기', `${targetName}님을 회의실에서 내보낼까요?`, '내보내기', () => {
+        emitMeshEvent({ type: 'kick-user', targetId });
+        state.participants.delete(targetId);
+        removeRemoteTile(targetId);
+        updateStatus();
+        emitMeshEvent({
+          type: 'roster',
+          roomName: state.roomName,
+          people: buildRoster()
+        });
+        toast(`${targetName}님을 내보냈어요.`);
+      });
+    }
+
+    function leaveRoom(notifyOthers = true) {
+      if (state.intentionalLeave) return;
+      state.intentionalLeave = true;
+
+      if (notifyOthers && state.roomCode) {
+        if (state.isHost) {
+          emitMeshEvent({ type: 'room-closed' });
+        } else {
+          sendToHost({ type: 'leave' });
+        }
+      }
+
+      stopScreenShare();
+      teardownMeshBridge();
+
+      state.participants.clear();
+      state.seenEvents.clear();
+      state.roomCode = '';
+      state.myId = '';
+      state.isHost = false;
+
+      if ($('meeting')) $('meeting').classList.add('hidden');
+      if ($('lobby')) $('lobby').classList.remove('hidden');
+      if ($('modalRoot')) $('modalRoot').replaceChildren();
+      if ($('chatlog')) {
+        $('chatlog').innerHTML = '<p style="color:#9fb2d4">방에 입장하면 채팅을 사용할 수 있어요.</p>';
+      }
+      if ($('peopleList')) $('peopleList').replaceChildren();
+      $('tiles')?.querySelectorAll('.tile:not(#localTile)').forEach((el) => el.remove());
+      updateStatus();
+    }
+
+    function bindEvents() {
+      $('create')?.addEventListener('click', () => {
+        clickTone();
+        if ($('room')) $('room').value = safeRoom($('room').value);
+        enterRoom(true);
+      });
+
+      $('join')?.addEventListener('click', () => {
+        clickTone();
+        enterRoom(false);
+      });
+
+      $('share')?.addEventListener('click', () => {
+        clickTone();
+        state.localStream ? stopScreenShare() : startScreenShare();
+      });
+
+      $('mic')?.addEventListener('click', () => {
+        clickTone();
+        state.micOn = !state.micOn;
+        if (state.localStream) {
+          state.localStream.getAudioTracks().forEach((track) => {
+            track.enabled = state.micOn;
+          });
+        }
+        $('mic')?.classList.toggle('active', !state.micOn);
+        const ico = $('mic')?.querySelector('.ico');
+        if (ico) ico.textContent = state.micOn ? '🎙' : '🔇';
+        toast(state.micOn ? '마이크가 켜졌어요.' : '마이크가 꺼졌어요.');
+      });
+
+      $('chatform')?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const input = $('chatInput');
+        const text = String(input?.value || '').trim();
+        if (!text) return;
+        sendToHost({ type: 'chat', text: text.slice(0, 1000) });
+        if (input) input.value = '';
+      });
+
+      $('copy')?.addEventListener('click', () => {
+        clickTone();
+        openInviteModal();
+      });
+
+      $('renameMe')?.addEventListener('click', () => {
+        clickTone();
+        openInputModal('내 이름 변경', state.myName, '표시할 이름을 입력하세요', (val) => {
+          state.myName = cleanName(val);
+          state.participants.set(state.myId, { name: state.myName, host: state.isHost });
+          if ($('localDisplayName')) $('localDisplayName').textContent = state.myName;
+          if ($('localLabel')) $('localLabel').textContent = state.myName + ' (나)';
+          if ($('localAvatar')) $('localAvatar').textContent = state.myName.slice(0, 2);
+          updateStatus();
+          if (state.isHost) {
+            emitMeshEvent({
+              type: 'roster',
+              roomName: state.roomName,
+              people: buildRoster()
+            });
+          } else {
+            sendToHost({ type: 'rename', name: state.myName });
+          }
+          toast('이름을 변경했어요.', true);
+        });
+      });
+
+      $('renameRoom')?.addEventListener('click', () => {
+        if (!state.isHost) {
+          toast('방 이름은 방장만 변경할 수 있어요.');
+          return;
+        }
+        clickTone();
+        openInputModal('방 이름 변경', state.roomName, '새 방 이름을 입력하세요', (val) => {
+          state.roomName = cleanName(val) || 'NEXUS Meet';
+          if ($('roomTitle')) $('roomTitle').textContent = state.roomName;
+          emitMeshEvent({ type: 'rename-room', roomName: state.roomName });
+          emitMeshEvent({
+            type: 'roster',
+            roomName: state.roomName,
+            people: buildRoster()
+          });
+          toast('방 이름을 변경했어요.', true);
+        });
+      });
+
+      $('leave')?.addEventListener('click', () => {
+        clickTone();
+        if (state.isHost) {
+          openConfirmModal('회의실 종료', '방을 종료할까요? 연결된 참가자 창도 종료됩니다.', '방 종료', () => {
+            leaveRoom(true);
+          });
+        } else {
+          leaveRoom(true);
+        }
+      });
+
+      $('chatToggle')?.addEventListener('click', () => {
+        $('side')?.classList.toggle('open');
+        $('chatTab')?.click();
+      });
+
+      $('chatTab')?.addEventListener('click', () => {
+        $('chatTab')?.classList.add('active');
+        $('peopleTab')?.classList.remove('active');
+        if ($('chatlog')) $('chatlog').style.display = 'block';
+        if ($('chatform')) $('chatform').style.display = 'flex';
+        if ($('people')) $('people').style.display = 'none';
+      });
+
+      $('peopleTab')?.addEventListener('click', () => {
+        $('peopleTab')?.classList.add('active');
+        $('chatTab')?.classList.remove('active');
+        if ($('chatlog')) $('chatlog').style.display = 'none';
+        if ($('chatform')) $('chatform').style.display = 'none';
+        if ($('people')) $('people').style.display = 'block';
+      });
+
+      $('fpsSelect')?.addEventListener('change', async () => {
+        const fps = Number($('fpsSelect').value) || 60;
+        const track = state.localStream?.getVideoTracks()[0];
+        if (track?.applyConstraints) {
+          try {
+            await track.applyConstraints({ frameRate: { ideal: fps, max: fps } });
+            toast(`프레임 제한을 ${fps} FPS로 적용했어요.`, true);
+          } catch (_err) {
+            toast(`현재 기기에서는 ${fps} FPS 제한을 적용하지 못했어요.`);
+          }
+        } else {
+          toast(`화면 공유 시 최대 ${fps} FPS로 요청돼요.`);
+        }
+      });
+
+      document.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button');
+        if (btn) {
+          btn.classList.add('btn-press');
+          setTimeout(() => btn.classList.remove('btn-press'), 130);
+        }
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('room') && $('room')) {
+        $('room').value = safeRoom(params.get('room'));
+      }
+      if (params.get('roomName') && $('roomName')) {
+        $('roomName').value = params.get('roomName').slice(0, 40);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindEvents);
+    } else {
+      bindEvents();
+    }
+  </script>
+</body>
+</html>
